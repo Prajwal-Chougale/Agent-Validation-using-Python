@@ -21,3 +21,6 @@ ns_file = r"C:\Prajwal-thisPC\NS.xlsx"
 - Compared devices from each tool named in the column with "Yes" or "No" notations.
 - Any new discovered devices in any of the tools respectively.
 - Total consolidated output file with the name "Device_Tool_Coverage" with-in 5 mins.
+
+## 🛠️ Technologies Used
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
