@@ -12,10 +12,12 @@ Jupyter Notebook, Pandas(library)
 
 ### Pre-requisit
 I had pulled the data from each tool saved it as xlsx format and they are save i the particular folder as shown below.
+```python
 inventory_file = r"C:\Prajwal-thisPC\Inventory.xlsx"
-r7_file = r"C:\Prajwal-thisPC\R7.xlsx"
-cs_file = r"C:\Prajwal-thisPC\CS.xlsx"
-ns_file = r"C:\Prajwal-thisPC\NS.xlsx"
+r7_file        = r"C:\Prajwal-thisPC\R7.xlsx"
+cs_file        = r"C:\Prajwal-thisPC\CS.xlsx"
+ns_file        = r"C:\Prajwal-thisPC\NS.xlsx"
+```
 
 ### End-result:
 - Compared devices from each tool named in the column with "Yes" or "No" notations.
