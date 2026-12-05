@@ -1,0 +1,158 @@
+import pandas as pd
+
+#Mention the path file
+# 1. Excel file paths
+#The r stands for raw string. It tells Python not to interpret backslashes, Without it, certain combinations such as \N can cause errors.
+inventory_file = r"C:\Prajwal-thisPC\Inventory.xlsx"
+r7_file = r"C:\Prajwal-thisPC\R7.xlsx"
+cs_file = r"C:\Prajwal-thisPC\CS.xlsx"
+ns_file = r"C:\Prajwal-thisPC\NS.xlsx"
+
+output_file = "Device_Tool_Coverage.xlsx"
+
+
+# 2. Read all Excel files
+inventory = pd.read_excel(inventory_file, dtype=str)
+r7 = pd.read_excel(r7_file, dtype=str)
+cs = pd.read_excel(cs_file, dtype=str)
+ns = pd.read_excel(ns_file, dtype=str)
+
+
+# 3. Required columns
+required_columns = ["firstname", "lastname", "devicename"]
+
+
+# 4. Clean column headers
+def clean_headers(df):
+    df.columns = df.columns.str.strip().str.lower()
+    return df
+
+
+inventory = clean_headers(inventory)
+r7 = clean_headers(r7)
+cs = clean_headers(cs)
+ns = clean_headers(ns)
+
+
+# 5. Validate required columns
+files = {
+    "Inventory": inventory,
+    "Rapid7": r7,
+    "CrowdStrike": cs,
+    "Netskope": ns
+}
+
+for file_name, df in files.items():
+    for column in required_columns:
+        if column not in df.columns:
+            raise ValueError(
+                f"Column '{column}' missing in {file_name} file"
+            )
+
+
+# 6. Normalize device names for comparison
+def normalize(value):
+    if pd.isna(value):
+        return ""
+    return str(value).strip().casefold()
+
+
+# 7. Create device lookup sets for each tool
+r7_devices = set(
+    r7["devicename"].apply(normalize)
+) - {""}
+
+cs_devices = set(
+    cs["devicename"].apply(normalize)
+) - {""}
+
+ns_devices = set(
+    ns["devicename"].apply(normalize)
+) - {""}
+
+
+# 8. Create the final output from inventory
+final_data = inventory[
+    ["firstname", "lastname", "devicename"]
+].copy()
+
+# Add tool coverage columns
+final_data["R7"] = final_data["devicename"].apply(
+    lambda x: "Yes" if normalize(x) in r7_devices else "No"
+)
+
+final_data["CS"] = final_data["devicename"].apply(
+    lambda x: "Yes" if normalize(x) in cs_devices else "No"
+)
+
+final_data["NS"] = final_data["devicename"].apply(
+    lambda x: "Yes" if normalize(x) in ns_devices else "No"
+)
+
+
+# 9. Identify devices missing from inventory
+inventory_devices = set(
+    inventory["devicename"].apply(normalize)
+) - {""}
+
+tool_data = pd.concat(
+    [r7, cs, ns],
+    ignore_index=True
+)
+
+# Keep only devices that are not in inventory
+new_devices = tool_data[
+    ~tool_data["devicename"].apply(normalize).isin(inventory_devices)
+].copy()
+
+# Remove blank device names and duplicate devices
+new_devices = new_devices[
+    new_devices["devicename"].apply(normalize) != ""
+].drop_duplicates(
+    subset=["devicename"],
+    keep="first"
+)
+
+
+# 10. Add new devices after inventory records
+if not new_devices.empty:
+
+    extra_data = new_devices[
+        ["firstname", "lastname", "devicename"]
+    ].copy()
+
+    extra_data["R7"] = extra_data["devicename"].apply(
+        lambda x: "Yes" if normalize(x) in r7_devices else "No"
+    )
+
+    extra_data["CS"] = extra_data["devicename"].apply(
+        lambda x: "Yes" if normalize(x) in cs_devices else "No"
+    )
+
+    extra_data["NS"] = extra_data["devicename"].apply(
+        lambda x: "Yes" if normalize(x) in ns_devices else "No"
+    )
+
+    final_data = pd.concat(
+        [final_data, extra_data],
+        ignore_index=True
+    )
+
+
+# 11. Export final Excel report
+final_data.to_excel(
+    output_file,
+    index=False,
+    sheet_name="Device Coverage"
+)
+
+print(f"Inventory devices: {len(inventory)}")
+print(f"Rapid7 devices: {len(r7_devices)}")
+print(f"CrowdStrike devices: {len(cs_devices)}")
+print(f"Netskope devices: {len(ns_devices)}")
+
+print(f"\nNew devices found: {len(extra_data) if not new_devices.empty else 0}")
+print(f"Total output records: {len(final_data)}")
+
+print(f"\nOutput generated: {output_file}")
+print("==============END OF THE PROGRAM=====================")
